@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1440" />
+    <title>__TITLE__</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "CardSans"; src: url("assets/fonts/card-sans.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "CardMono"; src: url("assets/fonts/card-mono.woff2") format("woff2"); font-weight: 100 800; }
+      :root { --bg-base: #EFEBE4; --bg-bottom: #C9A96E; --bg-soft: #F5F1EA; --bg-l: #D7DBE2; --bg-mid: #E9E5DE; --bg-r: #EED9B4; --bg-tl: #D8DCE3; --bg-tr: #F6E3B6; --bg-bl: #DAD7E2; --bg-br: #EED6BE; --win: #FCFBF8; --panel: #F7F5EF; --rule: #EDE9E1; --panel-br: #ECE8E0; --hl: #F5DFA6; --hl2: #F5DFA6; --mark: #F7E7BE; --soft: #EAE7DF; --soft2: #E4E1D8; --soft3: #DCD8CE; --soft4: #E3E0D8; --soft5: #E5E2DA; --soft6: #E5E2DA; --mute: #DCD8CF; --ring: #CFCABD; --prog: #C79A4A; --prog-bg: #8C8578; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1440px; overflow: hidden; background: var(--bg-base); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden;
+        font-family: "CardSans", sans-serif; color: #111B27; }
+      #root svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .abs { position: absolute; }
+      .one { position: absolute; line-height: 1; white-space: nowrap; }
+      .mono { font-family: "CardMono", "CardSans", monospace; }
+      .hide { opacity: 0; visibility: hidden; }
+
+      #bg { position: absolute; inset: 0;
+        background:
+          radial-gradient(46% 32% at 50% 100%, var(--bg-bottom) 0%, rgba(216,171,243,0) 100%),
+          linear-gradient(90deg, rgba(0,0,0,0) 30%, var(--bg-soft) 50%, rgba(0,0,0,0) 70%),
+          linear-gradient(90deg, var(--bg-l) 0%, var(--bg-mid) 50%, var(--bg-r) 100%);
+        }
+      #bg::before { content: ""; position: absolute; inset: 0;
+        background:
+          radial-gradient(60% 40% at 0% 0%, var(--bg-tl) 0%, rgba(201,219,250,0) 100%),
+          radial-gradient(60% 40% at 100% 0%, var(--bg-tr) 0%, rgba(252,231,195,0) 100%),
+          radial-gradient(60% 44% at 0% 100%, var(--bg-bl) 0%, rgba(205,194,247,0) 100%),
+          radial-gradient(60% 44% at 100% 100%, var(--bg-br) 0%, rgba(241,193,216,0) 100%); }
+      #win { left: 64px; top: 72px; width: 952px; height: 1295px; border-radius: 40px;
+        background: var(--win); border: 1px solid rgba(255,255,255,.9);
+        box-shadow: 0 24px 60px rgba(92,80,140,.16), 0 3px 10px rgba(40,40,80,.05); }
+
+      /* 头部栏 */
+      #h-ic { left: 114px; top: 111px; width: 40px; height: 40px; border-radius: 10px;
+        background: var(--soft2); border: 1px solid rgba(90,120,170,.16); display: grid; place-items: center; color: #2B3D57; }
+      #h-ic svg { width: 24px; height: 24px; }
+      #h-title { left: 166px; top: 118px; font-size: 26px; font-weight: 800; letter-spacing: 1px; color: #2F3E5A; }
+      #h-sub { left: 272px; top: 120px; font-size: 23px; font-weight: 450; color: #111B27; }
+      #h-right { right: 165px; top: 119px; font-size: 24px; font-weight: 450; color: #111B27; }
+      #h-dot { left: 950px; top: 118px; width: 26px; height: 26px; border-radius: 50%; background: #EC6665; }
+      #h-rule { left: 112px; top: 164px; width: 856px; height: 2px; background: var(--rule); }
+
+      /* 主卡面板 */
+      #panel { left: 112px; top: 186px; width: 855px; height: 702px; border-radius: 22px;
+        background: radial-gradient(40% 36% at 92% 90%, rgba(250,242,230,.6) 0%, rgba(250,242,230,0) 100%), var(--panel);
+        border: 1px solid var(--panel-br); box-shadow: 0 8px 26px rgba(40,60,100,.045); }
+      .group { position: absolute; inset: 0; }
+
+      /* 标题屏 */
+      .t-no { left: 146px; top: 218px; width: 40px; height: 30px; border-radius: 7px; background: var(--soft3);
+        display: grid; place-items: center; font-size: 19px; font-weight: 500; color: #223958; }
+      .t-kicker { left: 206px; top: 221px; font-size: 25px; font-weight: 450; color: #1D2A3A; }
+      .t-kicker.solo { left: 146px; }
+      .t-l1 { left: 144px; top: 278px; font-size: 62px; font-weight: 900; color: #2B3F57; letter-spacing: 0; }
+      .t-l2 { left: 144px; top: 357px; font-size: 62px; font-weight: 900; color: #2C5EB4; letter-spacing: 0; }
+      .t-sub { left: 143px; top: 451px; font-size: 27px; font-weight: 450; color: #1D2A3A; }
+      .t-feature { left: 143px; top: 513px; width: 793px; height: 151px; border-radius: 20px;
+        background: var(--soft); border: 1.5px solid rgba(110,140,185,.38); }
+      .t-feature .fic { position: absolute; left: 31px; top: 27px; width: 96px; height: 96px; border-radius: 20px;
+        background: rgba(255,255,255,.62); display: grid; place-items: center; color: #2B3D57; }
+      .t-feature .fic svg { width: 70px; height: 70px; stroke-width: 1.5; }
+      .t-feature .ft { left: 166px; top: 31px; font-size: 37px; font-weight: 800; color: #2F5FAE; }
+      .t-feature .fd { left: 166px; top: 90px; font-size: 26px; font-weight: 450; color: #1D2A3A; }
+      .t-pills { left: 112px; top: 684px; width: 855px; height: 67px;
+        display: flex; align-items: center; justify-content: center; gap: 24px; }
+      .pill { height: 67px; padding: 0 21px; border-radius: 12px; background: var(--hl);
+        display: flex; align-items: center; font-size: 31px; font-weight: 450; color: #233860; white-space: nowrap; }
+      .arw { font-size: 30px; color: #2B3D57; line-height: 1; }
+      .sep { margin: 0 3px; font-family: "CardMono", monospace; font-weight: 700; }
+      .t-info { left: 143px; top: 771px; width: 791px; height: 58px; border-radius: 12px; background: var(--soft);
+        display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 25px; color: #1D2A3A; white-space: nowrap; }
+      .t-info svg { width: 26px; height: 26px; color: #394556; }
+
+      /* 内容屏（提示词全文 / 聊天） */
+      .p-ic { left: 145px; top: 219px; width: 40px; height: 40px; color: #2B3D57; }
+      .p-ic svg { width: 40px; height: 40px; stroke-width: 1.7; }
+      .p-title { left: 202px; top: 216px; font-size: 39px; font-weight: 900; color: #2E435B; }
+      .p-label { left: 143px; top: 283px; font-size: 22px; font-weight: 450; color: #1D2A3A; }
+      .p-tag { right: 144px; top: 276px; height: 36px; padding: 0 10px; border-radius: 8px; background: var(--hl2);
+        display: flex; align-items: center; font-size: 21px; color: #1D2A3A; white-space: nowrap; }
+      .p-box { left: 143px; top: 326px; width: 793px; border-radius: 18px; background: #FFFFFF;
+        border: 1px solid var(--soft5); box-shadow: 0 4px 14px rgba(40,60,100,.04); }
+      .p-text { position: absolute; left: 24px; top: 24px; width: 745px; font-size: 35px; font-weight: 450;
+        line-height: 59px; letter-spacing: -0.6px; color: #111B27; }
+      .p-text p { margin-left: -10px; padding: 0 10px; border-radius: 10px; background-color: rgba(249,233,204,0); }
+      .p-text p + p { margin-top: 17px; }
+      .p-text p.ghost { opacity: 0.16; }
+      .p-text .hl, .bub .hl, .verdict .hl { background: var(--mark); color: #2C5EB4; font-weight: 800; border-radius: 5px;
+        padding: 0 4px; margin: 0 1px; white-space: nowrap; }
+      .p-chat { position: absolute; left: 24px; right: 24px; top: 22px; bottom: 22px;
+        display: flex; flex-direction: column; gap: 16px; }
+      .bub-row { display: flex; align-items: flex-end; gap: 12px; }
+      .bub-row.me { justify-content: flex-end; }
+      .av { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--soft3);
+        display: grid; place-items: center; font-size: 17px; font-weight: 700; color: #223958; }
+      .bub { max-width: 560px; padding: 14px 22px; border-radius: 22px; font-size: 30px; line-height: 1.4;
+        font-weight: 450; color: #111B27; }
+      .bub-row.ai .bub { background: var(--soft); border-bottom-left-radius: 8px; }
+      .bub-row.me .bub { background: var(--hl); border-bottom-right-radius: 8px; }
+      .verdict { align-self: center; padding: 10px 26px; border-radius: 999px; font-size: 28px; font-weight: 800; line-height: 1.2; }
+      .verdict.bad { background: #FBE8E6; color: #B8453F; }
+      .verdict.good { background: var(--soft); color: #2C5EB4; }
+      .p-chips { left: 151px; width: 777px; height: 57px;
+        display: flex; align-items: center; justify-content: space-between; }
+      .chip { width: 178px; height: 57px; border-radius: 12px; background: var(--soft); display: flex; align-items: center;
+        justify-content: center; gap: 12px; font-size: 25px; color: #1D2A3A; white-space: nowrap; }
+      .chip.accent { background: var(--hl); }
+      .chip svg { width: 28px; height: 28px; color: #2B3D57; }
+      .p-banner { left: 143px; width: 791px; height: 58px; }
+      .bn { position: absolute; inset: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+        gap: 12px; font-size: 25px; white-space: nowrap; opacity: 0; visibility: hidden; }
+      .bn svg { width: 26px; height: 26px; }
+      .bn.info { background: var(--soft); color: #1D2A3A; }
+      .bn.warn { background: var(--hl); color: #6B4516; font-weight: 700; }
+      .bn.cta { background: #2C5EB4; color: #FFFFFF; font-weight: 800; }
+      .p-foot-l { left: 145px; top: 838px; display: flex; align-items: center; gap: 8px; font-size: 22px; color: #1D2A3A; line-height: 1; white-space: nowrap; }
+      .p-foot-l svg { width: 22px; height: 22px; color: #394556; }
+      .p-foot-r { right: 143px; top: 838px; font-size: 22px; color: #1D2A3A; }
+
+      /* 圆形小窗 */
+      #face { left: 116px; top: 907px; width: 358px; height: 358px; border-radius: 50%; padding: 8px;
+        background: var(--ring); box-shadow: 0 6px 18px rgba(90,90,150,.10); }
+      #face .mask { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; clip-path: circle(50% at 50% 50%);
+        isolation: isolate; background: var(--mute); }
+      #face video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+      /* 笔记卡 */
+      .note { position: absolute; left: 546px; top: 970px; width: 412px; height: 190px; }
+      .note .nl { left: 0; top: 5px; font-size: 19px; font-weight: 450; color: #1D2A3A; }
+      .note .nr { right: 0; top: 5px; font-size: 19px; font-weight: 450; color: #1D2A3A; }
+      .note .nic { position: absolute; left: 0; top: 45px; width: 50px; height: 50px; border-radius: 11px;
+        background: var(--soft2); border: 1px solid rgba(90,120,170,.22); display: grid; place-items: center; color: #2B3D57; }
+      .note .nic svg { width: 27px; height: 27px; }
+      .note .nt { left: 64px; top: 53px; font-size: 31px; font-weight: 800; color: #253444; }
+      .note .nd { left: 1px; top: 118px; font-size: 25px; font-weight: 450; color: #1D2A3A; }
+      .note .dots { position: absolute; left: 2px; top: 170px; display: flex; gap: 14px; }
+      .note .dots i { width: 27px; height: 7px; border-radius: 4px; background: var(--soft4); }
+      .note .dots i.on { background: var(--prog); }
+
+      /* 字幕 */
+      #subs { left: 64px; top: 1300px; width: 952px; height: 50px; }
+      .sub { position: absolute; left: 0; top: 4px; width: 952px; text-align: center; line-height: 1;
+        font-size: 38px; font-weight: 800; color: #26354A; white-space: nowrap; opacity: 0; visibility: hidden; }
+
+      /* 进度条 */
+      #bar { left: 112px; top: 1362px; width: 856px; height: 3px; border-radius: 2px; background: var(--soft6); overflow: hidden; }
+      #bar-fill { width: 100%; height: 100%; background: var(--prog-bg); transform-origin: 0 50%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0"
+         data-width="1080" data-height="1440" data-duration="__DURATION__">
+      <audio id="vo" src="assets/vo.m4a" data-start="0" data-duration="__DURATION__"></audio>
+
+      <div id="bg"></div>
+      <div id="win" class="abs"></div>
+
+      <div id="hdr" class="hide">
+        <div id="h-ic" class="abs"></div>
+        <div id="h-title" class="one"></div>
+        <div id="h-sub" class="one"></div>
+        <div id="h-right" class="one"></div>
+      </div>
+      <div id="h-dot" class="abs"></div>
+      <div id="h-rule" class="abs"></div>
+      <div id="panel" class="abs"></div>
+
+      <div id="phases"></div>
+
+      <div id="face" class="abs">
+        <div class="mask">
+          <video id="face-video" class="clip" src="assets/face.mp4" data-start="0"
+                 data-duration="__DURATION__" data-track-index="0" muted playsinline></video>
+        </div>
+      </div>
+      <div id="notes"></div>
+      <div id="subs" class="abs"></div>
+      <div id="bar" class="abs"><div id="bar-fill"></div></div>
+    </div>
+
+    <script>
+      const DATA = __DATA__;
+
+      const IC = {
+        chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M7.5 8.5h9M7.5 12h6"/>',
+        ask: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.6 8.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 2.2"/><path d="M12 14.2h.01"/>',
+        target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+        spark: '<path d="M12 3l1.9 5.6a3 3 0 0 0 1.9 1.9L21 12l-5.2 1.5a3 3 0 0 0-1.9 1.9L12 21l-1.9-5.6a3 3 0 0 0-1.9-1.9L3 12l5.2-1.5a3 3 0 0 0 1.9-1.9z"/>',
+        layers: '<path d="M12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8z"/><path d="M22 17.6l-9.2 4.2a2 2 0 0 1-1.6 0L2 17.6"/><path d="M22 12.6l-9.2 4.2a2 2 0 0 1-1.6 0L2 12.6"/>',
+        check: '<circle cx="12" cy="12" r="10"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',
+        copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
+        doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'
+      };
+      const $ = id => document.getElementById(id);
+      const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+      const icon = (name) => '<svg viewBox="0 0 24 24">' + IC[name] + '</svg>';
+      const arrowed = nodes => nodes.flatMap((n, i) => i ? [el('span', 'arw', '→'), n] : [n]);
+      const dotted = text => text.split(/\s*·\s*/).flatMap((t, i) => i ? [el('span', 'sep', '·'), t] : [t]);
+
+      $('h-ic').innerHTML = icon('chat');
+      $('h-title').textContent = DATA.header.title;
+      $('h-sub').textContent = DATA.header.sub;
+      $('h-right').textContent = DATA.header.right;
+
+      const TONE_ICON = { info: 'copy', warn: 'spark', cta: 'chat' };
+      const G = DATA.phases.map((ph, i) => {
+        const g = el('div', 'group' + (i ? ' hide' : ''));
+        g.id = 'ph-' + i;
+        g.setAttribute('data-layout-allow-overlap', '');
+        const o = { g, ph };
+        if (ph.type === 'title') {
+          o.head = el('div', i ? '' : 'hide');
+          if (ph.no) o.head.append(el('div', 't-no abs mono', ph.no));
+          o.head.append(el('div', 't-kicker one' + (ph.no ? '' : ' solo'), ph.kicker), el('div', 't-l1 one', ph.title[0]),
+                        el('div', 't-l2 one', ph.title[1]), el('div', 't-sub one', ph.subtitle));
+          o.feature = el('div', 't-feature abs' + (i ? '' : ' hide'));
+          const fic = el('div', 'fic');
+          fic.innerHTML = icon(ph.feature.icon);
+          o.feature.append(fic, el('div', 'ft one', ph.feature.title), el('div', 'fd one', ph.feature.desc));
+          g.append(o.head, o.feature);
+          if (ph.pills.length) {
+            o.pills = el('div', 't-pills abs hide');
+            o.pills.append(...arrowed(ph.pills.map(t => el('div', 'pill', t))));
+            g.append(o.pills);
+          }
+          if (ph.info) {
+            o.info = el('div', 't-info abs hide');
+            o.info.innerHTML = icon('copy');
+            o.info.append(el('span', '', ''));
+            o.info.lastChild.append(...dotted(ph.info.text));
+            g.append(o.info);
+          }
+        } else {
+          const ic = el('div', 'p-ic abs');
+          ic.innerHTML = icon(ph.icon);
+          g.append(ic, el('div', 'p-title one', ph.title), el('div', 'p-label one', ph.label));
+          if (ph.tag) g.append(el('div', 'p-tag abs', ph.tag));
+          const box = el('div', 'p-box abs');
+          box.style.height = ph.boxH + 'px';
+          if (ph.paragraphs) {
+            const tx = el('div', 'p-text');
+            o.paras = ph.paragraphs.map(segs => {
+              const p = el('p', ph.paraAt ? 'ghost' : '');      // 先以虚影出现，念到哪段哪段变实
+              segs.forEach(sg => p.append(sg.hl ? el('span', 'hl', sg.t) : document.createTextNode(sg.t)));
+              tx.append(p);
+              return p;
+            });
+            box.append(tx);
+          }
+          if (ph.items) {
+            const ch = el('div', 'p-chat');
+            // 气泡里的 **高亮** 也要渲染：走 marks() 拆段，和 paragraphs 同一条路
+            const put = (host, segs) => segs.forEach(sg =>
+              host.append(sg.hl ? el('span', 'hl', sg.t) : document.createTextNode(sg.t)));
+            o.items = ph.items.map(it => {
+              let n, bub;
+              if (it.kind === 'verdict') { n = el('div', 'verdict hide ' + it.tone); bub = n; }
+              else {
+                n = el('div', 'bub-row hide ' + it.kind);
+                if (it.kind === 'ai') n.append(el('div', 'av mono', 'AI'));
+                n.append(bub = el('div', 'bub'));
+              }
+              put(bub, it.marks || [{ t: it.text, hl: false }]);   // 文字进气泡本身，不是行容器
+              ch.append(n);
+              return n;
+            });
+            box.append(ch);
+          }
+          g.append(box);
+          let y = 326 + ph.boxH + 24;
+          if (ph.chips.length) {
+            o.chips = el('div', 'p-chips abs hide');
+            o.chips.style.top = y + 'px';
+            o.chips.append(...arrowed(ph.chips.map(c => {
+              const d = el('div', 'chip' + (c.accent ? ' accent' : ''));
+              d.innerHTML = icon(c.icon);
+              d.append(el('span', '', c.text));
+              return d;
+            })));
+            g.append(o.chips);
+            y += 57 + 16;
+          }
+          if (ph.banners.length) {
+            const b = el('div', 'p-banner abs');
+            b.style.top = y + 'px';
+            o.banners = ph.banners.map(bn => {
+              const n = el('div', 'bn ' + bn.tone);
+              n.innerHTML = icon(TONE_ICON[bn.tone]);
+              n.append(el('span', '', ''));
+              n.lastChild.append(...dotted(bn.text));
+              b.append(n);
+              return n;
+            });
+            g.append(b);
+          }
+          const fl = el('div', 'p-foot-l abs');
+          fl.innerHTML = icon('copy');
+          fl.append(el('span', '', ''));
+          fl.lastChild.append(...dotted(ph.footer[0]));
+          g.append(fl, el('div', 'p-foot-r one', ph.footer[1]));
+        }
+        $('phases').append(g);
+        return o;
+      });
+
+      DATA.notes.forEach((n, i) => {
+        const d = el('div', 'note hide');
+        d.id = 'note-' + i;
+        d.setAttribute('data-layout-allow-overlap', '');
+        const nl = el('div', 'nl one' + (n.leftMono ? ' mono' : ''), n.left);
+        const nr = el('div', 'nr one' + (n.rightMono ? ' mono' : ''), n.right);
+        const ic = el('div', 'nic');
+        ic.innerHTML = icon(n.icon);
+        const dots = el('div', 'dots');
+        for (let k = 0; k < 3; k++) dots.append(el('i', k < n.progress ? 'on' : ''));
+        d.append(nl, nr, ic, el('div', 'nt one', n.title), el('div', 'nd one', n.desc), dots);
+        $('notes').append(d);
+      });
+
+      DATA.subs.forEach((s, i) => { const d = el('div', 'sub', s.t); d.id = 'sub-' + i; $('subs').append(d); });
+
+      const tl = gsap.timeline({ paused: true });
+      const F = G[0];
+      tl.fromTo([$('hdr'), F.head || F.g, $('note-0')], { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.16, ease: 'power1.out' }, 0.1);
+      G.forEach((o, i) => {
+        const ph = o.ph;
+        if (i) {
+          tl.to(G[i - 1].g, { autoAlpha: 0, duration: 0.18, ease: 'none' }, ph.at);
+          tl.fromTo(o.g, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.18, ease: 'none' }, ph.at);
+        }
+        if (ph.type === 'title') {
+          if (!i) tl.fromTo(o.feature, { autoAlpha: 0, scale: 0.96 }, { autoAlpha: 1, scale: 1, duration: 0.22, ease: 'power2.out' }, 0.38);
+          if (o.pills) tl.fromTo(o.pills, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out' }, ph.pillsAt);
+          if (o.info) tl.fromTo(o.info, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, ease: 'none' }, ph.infoAt);
+          return;
+        }
+        (ph.paraAt || []).forEach((at, k) => tl.fromTo(o.paras[k], { opacity: 0.16 }, { opacity: 1, duration: 0.35, ease: 'power2.out' }, at));
+        (o.items || []).forEach((n, k) => tl.fromTo(n, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power2.out' }, ph.items[k].at));
+        if (o.chips) tl.fromTo(o.chips, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.28, ease: 'power2.out' }, ph.chipsAt);
+        (o.banners || []).forEach((n, k) => {
+          const at = ph.banners[k].at;
+          if (k) tl.to(o.banners[k - 1], { autoAlpha: 0, duration: 0.2, ease: 'none' }, at);
+          tl.fromTo(n, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.25, ease: 'power2.out' }, at);
+        });
+        (ph.focus || []).forEach(fc => {
+          const others = o.paras.filter((_, k) => k !== fc.index);
+          tl.to(others, { opacity: 0.28, duration: 0.3, ease: 'power1.out' }, fc.at);
+          tl.to(o.paras[fc.index], { backgroundColor: 'rgba(249,233,204,0.75)', duration: 0.3, ease: 'power1.out' }, fc.at);
+          if (fc.until != null) {
+            tl.to(others, { opacity: 1, duration: 0.3, ease: 'power1.out' }, fc.until);
+            tl.to(o.paras[fc.index], { backgroundColor: 'rgba(249,233,204,0)', duration: 0.3, ease: 'power1.out' }, fc.until);
+          }
+        });
+      });
+
+      DATA.notes.forEach((n, i) => {
+        if (!i) return;
+        tl.to('#note-' + (i - 1), { autoAlpha: 0, filter: 'blur(6px)', duration: 0.28, ease: 'power1.in' }, n.at);
+        tl.fromTo('#note-' + i, { autoAlpha: 0, filter: 'blur(6px)' }, { autoAlpha: 1, filter: 'blur(0px)', duration: 0.32, ease: 'power1.out' }, n.at + 0.04);
+      });
+
+      DATA.subs.forEach((s, i) => {
+        tl.set('#sub-' + i, { autoAlpha: 1 }, s.s);
+        if (s.e < DATA.duration) tl.set('#sub-' + i, { autoAlpha: 0 }, s.e);
+      });
+
+      tl.fromTo('#bar-fill', { scaleX: 0 }, { scaleX: 1, duration: DATA.duration, ease: 'none' }, 0);
+
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>
